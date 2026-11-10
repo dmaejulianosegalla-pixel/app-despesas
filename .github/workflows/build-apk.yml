@@ -13,11 +13,11 @@ jobs:
       - name: Baixar código do repositório
         uses: actions/checkout@v4
 
-      - name: Configurar Java JDK 17
-        uses: actions/setup-java@v5
+      - name: Configurar Java JDK 21
+        uses: actions/setup-java@v4
         with:
           distribution: 'zulu'
-          java-version: '17'
+          java-version: '21'
 
       - name: Configurar Node.js
         uses: actions/setup-node@v4
@@ -27,7 +27,6 @@ jobs:
       - name: Organizar arquivos e preparar Capacitor
         run: |
           mkdir -p www
-          # Move os arquivos HTML, JS, JSON e ícones para a pasta www (exceto a pasta .github e android)
           find . -maxdepth 1 ! -name '.' ! -name 'www' ! -name '.github' ! -name 'android' ! -name '.git' -exec mv -t www {} +
           
           echo '{"name":"app-despesas","version":"1.0.0","private":true}' > package.json
