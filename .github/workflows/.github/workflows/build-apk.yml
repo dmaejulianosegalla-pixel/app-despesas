@@ -1,0 +1,45 @@
+name: Compilar APK Android
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Java JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Capacitor e preparar projeto Android
+        run: |
+          npm init -y || true
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Minhas Despesas" com.seuapp.despesas --web-dir .
+          npx cap add android || true
+          npx cap copy android
+
+      - name: Compilar APK (Gradle)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-despesas-debug
+          path: android/app/build/outputs/apk/debug/*.apk
