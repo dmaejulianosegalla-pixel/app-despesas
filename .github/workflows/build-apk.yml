@@ -19,17 +19,17 @@ jobs:
           distribution: 'zulu'
           java-version: '17'
 
-      - name: Configurar Node.js 20
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Instalar Capacitor e preparar projeto Android
+      - name: Criar package.json e preparar Capacitor
         run: |
-          npm init -y || true
+          echo '{"name":"app-despesas","version":"1.0.0","private":true}' > package.json
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "Minhas Despesas" com.seuapp.despesas --web-dir .
-          npx cap add android || true
+          npx cap add android
           npx cap copy android
 
       - name: Compilar APK (Gradle)
