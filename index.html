@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Despesas Mensais</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#2457e6" />
+  <link rel="icon" href="/icon-192.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f3f5fb;
+      color: #182033;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 130px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(20, 30, 60, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .month-nav button {
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 12px;
+      background: #ffffff;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(20, 30, 60, 0.06);
+    }
+
+    .month-label {
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .label {
+      color: #6d7586;
+      font-size: 12px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .total-card {
+      grid-column: span 2;
+      margin-bottom: 0;
+    }
+
+    .total-card strong {
+      display: block;
+      font-size: 24px;
+      margin-top: 2px;
+    }
+
+    .small-cards .card {
+      margin-bottom: 0;
+    }
+
+    .small-cards strong {
+      font-size: 18px;
+    }
+
+    .pago strong {
+      color: #0f8a4b;
+    }
+
+    .pendente strong {
+      color: #c25f2f;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-btn {
+      border: 1px solid #d8deea;
+      background: #ffffff;
+      color: #6d7586;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-btn.active {
+      background: #2457e6;
+      color: #ffffff;
+      border-color: #2457e6;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid #d8deea;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 16px;
+      margin-bottom: 10px;
+      background: #ffffff;
+    }
+
+    .campo-label {
+      font-size: 13px;
+      color: #6d7586;
+      display: block;
+      margin: 0 0 6px;
+    }
+
+    .recorrente-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #3c465c;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .recorrente-label input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: #2457e6;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      background: #2457e6;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #cancelBtn {
+      width: 100%;
+      border: 1px solid #d8deea;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    /* Estilo do item otimizado com fontes maiores e cursor interativo */
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(20, 30, 60, 0.06);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .item:hover {
+      background: #fafbfc;
+    }
+
+    .item.pago {
+      background: #f0fbf4;
+    }
+
+    .item.pago:hover {
+      background: #e8f9ef;
+    }
+
+    .item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      accent-color: #0f8a4b;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Nome do item com fonte maior (17px) */
+    .nome {
+      font-weight: bold;
+      font-size: 17px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+      color: #182033;
+    }
+
+    .sub {
+      font-size: 12px;
+      color: #6d7586;
+      margin-top: 3px;
+    }
+
+    .sub.atrasado {
+      color: #c23b3b;
+      font-weight: bold;
+    }
+
+    /* Valor com fonte maior (16px) */
+    .valor {
+      font-weight: bold;
+      white-space: nowrap;
+      font-size: 16px;
+      flex-shrink: 0;
+      color: #182033;
+    }
+
+    .empty {
+      text-align: center;
+      color: #6d7586;
+      padding: 24px 0;
+    }
+
+    .backup {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .backup button {
+      flex: 1;
+      border: 1px solid #d8deea;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: 90px;
+      width: 60px;
+      height: 60px;
+      border: none;
+      border-radius: 50%;
+      background: #2457e6;
+      color: #ffffff;
+      font-size: 32px;
+      line-height: 1;
+      box-shadow: 0 8px 20px rgba(36, 87, 230, 0.35);
+      z-index: 20;
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    .modal[hidden] {
+      display: none;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <div class="month-nav">
+      <button id="prevMonth" type="button" aria-label="Mês anterior">←</button>
+      <div class="month-label" id="monthLabel"></div>
+      <button id="nextMonth" type="button" aria-label="Próximo mês">→</button>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card total-card">
+        <span class="label">Total do mês</span>
+        <strong id="totalMes">R$ 0,00</strong>
+      </div>
+
+      <div class="card pago">
+        <span class="label">Pago</span>
+        <strong id="totalPago">R$ 0,00</strong>
+      </div>
+
+      <div class="card pendente">
+        <span class="label">Faltando</span>
+        <strong id="totalPendente">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="todos" type="button">Todos</button>
+      <button class="filter-btn" data-filter="pendentes" type="button">Pendentes</button>
+      <button class="filter-btn" data-filter="pagos" type="button">Pagos</button>
+    </div>
+
+    <div id="lista"></div>
+
+    <div class="backup">
+      <button id="exportar" type="button">Exportar backup</button>
+      <button id="importar" type="button">Importar backup</button>
+      <input id="arquivoBackup" type="file" accept=".json" hidden />
+    </div>
+
+  </div>
+
+  <button id="fabAdd" class="fab" type="button" aria-label="Adicionar item">
+    +
+  </button>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <form id="form">
+        <h2 id="formTitle">Novo item</h2>
+
+        <input
+          id="nome"
+          type="text"
+          placeholder="Ex.: Aluguel, energia, mercado..."
+          required
+        />
+
+        <input
+          id="valor"
+          type="number"
+          inputmode="decimal"
+          step="0.01"
+          min="0"
+          placeholder="Valor"
+          required
+        />
+
+        <label class="campo-label" for="categoria">Categoria</label>
+        <select id="categoria">
+          <option value="moradia">Moradia</option>
+          <option value="alimentacao">Alimentação</option>
+          <option value="transporte">Transporte</option>
+          <option value="lazer">Lazer</option>
+          <option value="saude">Saúde</option>
+          <option value="outros" selected>Outros</option>
+        </select>
+
+        <label class="campo-label" for="vencimento">
+          Data de vencimento (opcional)
+        </label>
+        <input id="vencimento" type="date" />
+
+        <label class="recorrente-label">
+          <input id="recorrente" type="checkbox" />
+          Repetir este item todo mês
+        </label>
+
+        <button id="submitBtn" type="submit">Adicionar item</button>
+        <button id="cancelBtn" type="button">Cancelar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "despesas-mensais";
+
+    let currentDate = new Date();
+    let currentYear = currentDate.getFullYear();
+    let currentMonth = currentDate.getMonth();
+
+    let currentFilter = "todos";
+    let editingId = null;
+
+    const CATEGORIAS_MAP = {
+      moradia: { nome: "Moradia" },
+      alimentacao: { nome: "Alimentação" },
+      transporte: { nome: "Transporte" },
+      lazer: { nome: "Lazer" },
+      saude: { nome: "Saúde" },
+      outros: { nome: "Outros" }
+    };
+
+    const form = document.getElementById("form");
+    const formTitle = document.getElementById("formTitle");
+    const nomeInput = document.getElementById("nome");
+    const valorInput = document.getElementById("valor");
+    const categoriaSelect = document.getElementById("categoria");
+    const vencimentoInput = document.getElementById("vencimento");
+    const recorrenteInput = document.getElementById("recorrente");
+    const submitBtn = document.getElementById("submitBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const lista = document.getElementById("lista");
+
+    const modal = document.getElementById("modal");
+    const fabAdd = document.getElementById("fabAdd");
+
+    const monthLabel = document.getElementById("monthLabel");
+    const totalMesEl = document.getElementById("totalMes");
+    const totalPagoEl = document.getElementById("totalPago");
+    const totalPendenteEl = document.getElementById("totalPendente");
+
+    const prevMonthBtn = document.getElementById("prevMonth");
+    const nextMonthBtn = document.getElementById("nextMonth");
+
+    const exportarBtn = document.getElementById("exportar");
+    const importarBtn = document.getElementById("importar");
+    const arquivoBackup = document.getElementById("arquivoBackup");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    function getMonthKey(year, month) {
+      return `${year}-${String(month + 1).padStart(2, "0")}`;
+    }
+
+    function todayKey() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function getMonthName(year, month) {
+      const date = new Date(year, month, 1);
+      const label = date.toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric"
+      });
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    function formatDate(iso) {
+      const partes = iso.split("-");
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
+    function migrateItem(item) {
+      if (!Array.isArray(item.pagos)) {
+        item.pagos = item.pago ? [item.month] : [];
+        delete item.pago;
+      }
+      if (typeof item.recorrente !== "boolean") item.recorrente = false;
+      if (typeof item.vencimento !== "string") item.vencimento = "";
+      if (!item.categoria || !CATEGORIAS_MAP[item.categoria]) item.categoria = "outros";
+      if (!item.valoresPorMes || typeof item.valoresPorMes !== "object") item.valoresPorMes = {};
+      return item;
+    }
+
+    function loadItems() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        return raw.map(migrateItem);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function appearsInMonth(item, key) {
+      return item.recorrente || item.month === key;
+    }
+
+    function effectiveDue(item, key) {
+      if (!item.vencimento) return "";
+      if (item.recorrente) {
+        const day = item.vencimento.slice(8, 10);
+        return `${key}-${day}`;
+      }
+      return item.vencimento;
+    }
+
+    function effectiveValor(item, key) {
+      if (item.valoresPorMes?.[key] !== undefined && item.valoresPorMes?.[key] !== null) {
+        return Number(item.valoresPorMes[key]);
+      }
+      return Number(item.valor);
+    }
+
+    function formatCurrency(value) {
+      return value.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function (char) {
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+        return map[char];
+      });
+    }
+
+    function openModal() {
+      modal.hidden = false;
+    }
+
+    function resetForm() {
+      editingId = null;
+      form.reset();
+      categoriaSelect.value = "outros";
+      formTitle.textContent = "Novo item";
+      submitBtn.textContent = "Adicionar item";
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      resetForm();
+    }
+
+    function startEdit(id) {
+      const key = getMonthKey(currentYear, currentMonth);
+      const item = loadItems().find(currentItem => currentItem.id === id);
+      if (!item) return;
+
+      editingId = id;
+      nomeInput.value = item.nome;
+      valorInput.value = effectiveValor(item, key);
+      categoriaSelect.value = item.categoria || "outros";
+      vencimentoInput.value = item.vencimento || "";
+      recorrenteInput.checked = item.recorrente;
+
+      formTitle.textContent = "Editar item";
+      submitBtn.textContent = "Salvar alterações";
+
+      openModal();
+      nomeInput.focus();
+    }
+
+    function render() {
+      const key = getMonthKey(currentYear, currentMonth);
+      const hoje = todayKey();
+
+      const allMonthItems = loadItems().filter(item => appearsInMonth(item, key));
+
+      const items = allMonthItems.filter(item => {
+        const paid = item.pagos.includes(key);
+        if (currentFilter === "pendentes") return !paid;
+        if (currentFilter === "pagos") return paid;
+        return true;
+      }).sort((a, b) => {
+        const dueA = effectiveDue(a, key) || "9999-99-99";
+        const dueB = effectiveDue(b, key) || "9999-99-99";
+        if (dueA === dueB) return a.id - b.id;
+        return dueA < dueB ? -1 : 1;
+      });
+
+      monthLabel.textContent = getMonthName(currentYear, currentMonth);
+
+      const totalMes = allMonthItems.reduce((sum, item) => sum + effectiveValor(item, key), 0);
+      const totalPago = allMonthItems
+        .filter(item => item.pagos.includes(key))
+        .reduce((sum, item) => sum + effectiveValor(item, key), 0);
+      const totalPendente = totalMes - totalPago;
+
+      totalMesEl.textContent = formatCurrency(totalMes);
+      totalPagoEl.textContent = formatCurrency(totalPago);
+      totalPendenteEl.textContent = formatCurrency(totalPendente);
+
+      lista.innerHTML = "";
+
+      if (items.length === 0) {
+        lista.innerHTML = `
+          <div class="empty">
+            Nenhum item encontrado neste filtro.
+          </div>
+        `;
+        return;
+      }
+
+      items.forEach(item => {
+        const paid = item.pagos.includes(key);
+        const due = effectiveDue(item, key);
+        const overdue = !paid && due !== "" && due < hoje;
+        const valor = effectiveValor(item, key);
+
+        let subText;
+        if (overdue) {
+          subText = `Atrasado · ${formatDate(due)}`;
+        } else if (due !== "") {
+          subText = `${formatDate(due)} · ${paid ? "Pago" : "Pendente"}`;
+        } else {
+          subText = paid ? "Pago" : "Pendente";
+        }
+
+        const itemEl = document.createElement("div");
+        itemEl.className = `item ${paid ? "pago" : ""}`;
+
+        // Sem botões de lápis/X, card limpo com nome e valor maiores
+        itemEl.innerHTML = `
+          <input
+            type="checkbox"
+            class="check"
+            ${paid ? "checked" : ""}
+            aria-label="Marcar como pago"
+          />
+
+          <div class="info">
+            <div class="nome">${escapeHtml(item.nome)}</div>
+            <div class="sub ${overdue ? "atrasado" : ""}">${subText}</div>
+          </div>
+
+          <div class="valor">${formatCurrency(valor)}</div>
+        `;
+
+        // Evento do checkbox (marca como pago/não pago sem abrir o menu)
+        const checkbox = itemEl.querySelector(".check");
+        checkbox.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+        checkbox.addEventListener("change", () => {
+          togglePago(item.id);
+        });
+
+        // Evento de clique em qualquer parte do card para abrir opções (Editar / Excluir)
+        itemEl.addEventListener("click", () => {
+          const acao = prompt(
+            `Opções para "${item.nome}":\n\nDigite 1 para EDITAR\nDigite 2 para EXCLUIR`,
+            "1"
+          );
+
+          if (acao === "1") {
+            startEdit(item.id);
+          } else if (acao === "2") {
+            removeItem(item.id);
+          }
+        });
+
+        lista.appendChild(itemEl);
+      });
+    }
+
+    function togglePago(id) {
+      const items = loadItems();
+      const item = items.find(currentItem => currentItem.id === id);
+      if (!item) return;
+
+      const key = getMonthKey(currentYear, currentMonth);
+      const index = item.pagos.indexOf(key);
+
+      if (index >= 0) {
+        item.pagos.splice(index, 1);
+      } else {
+        item.pagos.push(key);
+      }
+
+      saveItems(items);
+      render();
+    }
+
+    function removeItem(id) {
+      const items = loadItems();
+      const item = items.find(currentItem => currentItem.id === id);
+      if (!item) return;
+
+      const mensagem = item.recorrente
+        ? "Este item se repete todo mês. Excluir de todos os meses?"
+        : "Deseja excluir este item?";
+
+      if (!confirm(mensagem)) return;
+
+      saveItems(items.filter(currentItem => currentItem.id !== id));
+      render();
+    }
+
+    fabAdd.addEventListener("click", () => {
+      resetForm();
+      openModal();
+      nomeInput.focus();
+    });
+
+    cancelBtn.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.hidden) closeModal();
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const nome = nomeInput.value.trim();
+      const valor = parseFloat(valorInput.value);
+      const categoria = categoriaSelect.value;
+
+      if (!nome || isNaN(valor) || valor <= 0) {
+        alert("Informe um nome e um valor válidos.");
+        return;
+      }
+
+      const items = loadItems();
+      const key = getMonthKey(currentYear, currentMonth);
+
+      if (editingId === null) {
+        items.push({
+          id: Date.now(),
+          nome,
+          valor,
+          categoria,
+          vencimento: vencimentoInput.value,
+          recorrente: recorrenteInput.checked,
+          month: key,
+          pagos: [],
+          valoresPorMes: {}
+        });
+      } else {
+        const item = items.find(currentItem => currentItem.id === editingId);
+        if (item) {
+          item.nome = nome;
+          item.categoria = categoria;
+          item.vencimento = vencimentoInput.value;
+          item.recorrente = recorrenteInput.checked;
+
+          if (item.recorrente) {
+            const soEsteMes = confirm(
+              `Alterar o valor apenas em ${getMonthName(currentYear, currentMonth)}?\n\n` +
+              "OK = só este mês\n" +
+              "Cancelar = todos os meses"
+            );
+
+            if (soEsteMes) {
+              item.valoresPorMes[key] = valor;
+            } else {
+              item.valor = valor;
+              delete item.valoresPorMes[key];
+            }
+          } else {
+            item.valor = valor;
+            delete item.valoresPorMes[key];
+          }
+        }
+      }
+
+      saveItems(items);
+      closeModal();
+      render();
+    });
+
+    prevMonthBtn.addEventListener("click", () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      render();
+    });
+
+    nextMonthBtn.addEventListener("click", () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      render();
+    });
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    exportarBtn.addEventListener("click", () => {
+      const dados = localStorage.getItem(STORAGE_KEY) || "[]";
+      const blob = new Blob([dados], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "backup-despesas.json";
+      link.click();
+
+      URL.revokeObjectURL(url);
+    });
+
+    importarBtn.addEventListener("click", () => arquivoBackup.click());
+
+    arquivoBackup.addEventListener("change", () => {
+      const file = arquivoBackup.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        try {
+          const itens = JSON.parse(reader.result);
+          if (!Array.isArray(itens)) throw new Error("Formato inválido");
+
+          if (confirm("Importar o backup substitui os itens atuais. Continuar?")) {
+            saveItems(itens.map(migrateItem));
+            render();
+          }
+        } catch {
+          alert("Arquivo de backup inválido.");
+        }
+      };
+      reader.readAsText(file);
+      arquivoBackup.value = "";
+    });
+
+    render();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function(registrations) {
+        for (let registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
+  </script>
+</body>
+</html>
