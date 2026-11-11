@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Despesas Mensais</title>
-  <style>
+  <script type="text/javascript" src="https://gc.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=Q54jqBAzEac9hPZVu_NbpBIlD5uifYA5J40gXxamXCP0HXzt-D17263df4a5e3_Z3nsW7NcmWINRiClOkMir53AZmfM_eBCrCabDG2F-svE_-KO3LxcONWSd9Ql-tc1MO3ObLnX23gBBlObzqfOed12LijynQrRO9tggKoKTBYHpO1KeTvvczunO9cYwI8pFiJcVlK-L6SVLVx4uzFGgbtlMB_ogXLN13XqRF9Spmzu0NNSnPidgAEYpUrECKcpn191WqfLU-S8I-JeQ_M3wDdNXBJxTWTAtyufkMCc5p9QcP7bQ6HmxpqQdp-trBle-" charset="UTF-8"></script><style>
     * {
       box-sizing: border-box;
     }
@@ -946,16 +946,33 @@
       });
     });
 
-    exportarBtn.addEventListener("click", () => {
+    exportarBtn.addEventListener("click", async () => {
       const dados = localStorage.getItem(STORAGE_KEY) || "[]";
+      
+      if (navigator.share) {
+        try {
+          const file = new File([dados], "backup-despesas.json", { type: "application/json" });
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Backup de Despesas',
+              text: 'Aqui está o seu ficheiro de backup das despesas.',
+              files: [file]
+            });
+            return;
+          }
+        } catch (error) {
+          console.log("Partilha nativa cancelada ou indisponível:", error);
+        }
+      }
+
       const blob = new Blob([dados], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-
       const link = document.createElement("a");
       link.href = url;
       link.download = "backup-despesas.json";
+      document.body.appendChild(link);
       link.click();
-
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
     });
 
